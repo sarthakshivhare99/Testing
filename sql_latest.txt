@@ -1,0 +1,26 @@
+SELECT DISTINCT
+    CAST(last_month.Calendar_Period_Start_Dt AS TIMESTAMP(0)) + INTERVAL '23:59:59' HOUR TO SECOND AS Start_Date,
+    CAST(curr_month.Calendar_Period_Start_Dt AS TIMESTAMP(0)) + INTERVAL '23:59:59' HOUR TO SECOND AS End_Date,
+    TRIM(CAST(curr_month.Calendar_Year AS VARCHAR(4))) AS Calendar_Year,
+    CASE curr_month.Month_Name
+        WHEN 1  THEN 'January'
+        WHEN 2  THEN 'February'
+        WHEN 3  THEN 'March'
+        WHEN 4  THEN 'April'
+        WHEN 5  THEN 'May'
+        WHEN 6  THEN 'June'
+        WHEN 7  THEN 'July'
+        WHEN 8  THEN 'August'
+        WHEN 9  THEN 'September'
+        WHEN 10 THEN 'October'
+        WHEN 11 THEN 'November'
+        WHEN 12 THEN 'December'
+    END AS Month_Name
+FROM 
+    v_calendar last_month
+    CROSS JOIN v_calendar curr_month
+WHERE 
+    last_month.Calendar_Year = EXTRACT(YEAR FROM ADD_MONTHS(CURRENT_DATE, -1))
+    AND last_month.Calendar_Period_No = EXTRACT(MONTH FROM ADD_MONTHS(CURRENT_DATE, -1))
+    AND curr_month.Calendar_Year = EXTRACT(YEAR FROM CURRENT_DATE)
+    AND curr_month.Calendar_Period_No = EXTRACT(MONTH FROM CURRENT_DATE);
